@@ -48,4 +48,4 @@ shiny run app.py
 | `01_whole-game` | Whole game: `app.py` to an installable package (`src/` layout, `uv`, `pytest`, `run()`) |
 | `02.1_shiny-app` | Default "Hello Shiny" template |
 | `02.2_movies-app` | Movies scatter plot app |
-| `02.3_proj-app` | App with project structure |
+| `02.3_proj-app` | App with project structure and Shiny modules |
