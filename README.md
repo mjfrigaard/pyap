@@ -41,7 +41,7 @@ uv run shiny run src/pyap/app.py
 | `01_whole-game` | Whole game: `app.py` to an installable package (`src/` layout, `uv`, `pytest`, `run()`) |
 | `02.1_shiny-app` | Default "Hello Shiny" template |
 | `02.2_movies-app` | Movies scatter plot app |
-| `02.3_proj-app` | App with project structure |
+| `02.3_proj-app` | App with project structure and Shiny modules |
 | `03.1_pyproject` | Add `pyproject.toml` metadata and dependencies |
 | `03.2_uv` | uv environment management |
 | `03.3_create-package` | Full Python package structure |
