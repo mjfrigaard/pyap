@@ -79,7 +79,7 @@ def scatter_display_server(input, output, session, df, var_inputs, aes_inputs):
                 col_var=var_vals["z"],
                 alpha_var=aes_vals["alpha"],
                 size_var=aes_vals["size"],
-                title=aes_vals["x"],
+                title=aes_vals["title"],
             )
         except (KeyError, ValueError) as e:
             logger.exception("Failed to render scatterplot (session %s)", session.id)

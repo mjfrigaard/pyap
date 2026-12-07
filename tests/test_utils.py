@@ -32,12 +32,14 @@ def draw(**kwargs):
     return scatter_plot(**{**args, **kwargs})
 
 
+@pytest.mark.spec("S2")
 def test_scatter_plot_returns_figure():
     fig = draw()
     assert isinstance(fig, Figure)
     plt.close(fig)
 
 
+@pytest.mark.spec("S2")
 def test_scatter_plot_labels_axes_from_column_names():
     fig = draw()
     ax = fig.axes[0]
@@ -46,6 +48,7 @@ def test_scatter_plot_labels_axes_from_column_names():
     plt.close(fig)
 
 
+@pytest.mark.spec("S2")
 def test_scatter_plot_draws_one_layer_per_category():
     fig = draw()
     ax = fig.axes[0]
@@ -56,6 +59,7 @@ def test_scatter_plot_draws_one_layer_per_category():
     plt.close(fig)
 
 
+@pytest.mark.spec("S3")
 def test_scatter_plot_sets_alpha_and_size():
     fig = draw(alpha_var=0.3, size_var=4)
     layer = fig.axes[0].collections[0]
@@ -64,6 +68,7 @@ def test_scatter_plot_sets_alpha_and_size():
     plt.close(fig)
 
 
+@pytest.mark.spec("S3")
 def test_scatter_plot_title_is_optional():
     fig = draw()
     assert fig.axes[0].get_title() == ""

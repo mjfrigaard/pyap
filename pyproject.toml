@@ -29,3 +29,6 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests", "src"]
 addopts = "--doctest-modules --strict-markers"
+markers = [
+    "spec(id): ties a test to a specification id in tests/specs.md",
+]
