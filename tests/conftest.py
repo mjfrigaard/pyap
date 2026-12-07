@@ -1,5 +1,6 @@
 """Shared fixtures for the pyap tests (pytest loads this file automatically)."""
 
+import logging
 from pathlib import Path
 
 import matplotlib
@@ -19,6 +20,44 @@ def close_figures():
     """Close every matplotlib figure after each test (no `plt.close()` calls)."""
     yield
     plt.close("all")
+
+
+class PyapLog:
+    """The `pyap` records that `caplog` captured (other loggers are left out).
+
+    `caplog` captures every logger. With `--log-level=DEBUG` that includes
+    matplotlib's font search, so the tests read only the `pyap` records.
+    """
+
+    def __init__(self, caplog: pytest.LogCaptureFixture) -> None:
+        self._caplog = caplog
+
+    @property
+    def records(self) -> list[logging.LogRecord]:
+        return [
+            r
+            for r in self._caplog.records
+            if r.name == "pyap" or r.name.startswith("pyap.")
+        ]
+
+    @property
+    def tuples(self) -> list[tuple[str, int, str]]:
+        """`(logger name, level number, message)` for each record."""
+        return [(r.name, r.levelno, r.getMessage()) for r in self.records]
+
+    def clear(self) -> None:
+        self._caplog.clear()
+
+
+@pytest.fixture
+def pyap_log(caplog: pytest.LogCaptureFixture):
+    """Capture the records of every `pyap` logger, from DEBUG up.
+
+    `caplog` collects records without any logging setup, so the test sees
+    what the code logs even though `import pyap` only adds a `NullHandler`.
+    """
+    with caplog.at_level(logging.DEBUG, logger="pyap"):
+        yield PyapLog(caplog)
 
 
 @pytest.fixture

@@ -1,5 +1,7 @@
 """Unit tests for `pyap.utils.scatter_plot()`."""
 
+import logging
+
 import pytest
 from matplotlib.figure import Figure
 
@@ -85,3 +87,26 @@ def test_scatter_plot_title_is_optional(scatter_args):
 def test_scatter_plot_missing_column_raises_key_error(scatter_args, arg):
     with pytest.raises(KeyError, match="nope"):
         scatter_plot(**{**scatter_args, arg: "nope"})
+
+
+def test_scatter_plot_logs_its_arguments(scatter_args, pyap_log):
+    scatter_plot(**scatter_args)
+
+    assert pyap_log.tuples == [
+        (
+            "pyap.utils",
+            logging.DEBUG,
+            (
+                "scatter_plot: x=critics_score, y=audience_score, "
+                "color=mpaa_rating, alpha=0.5, size=2"
+            ),
+        )
+    ]
+    # the log call passes %s arguments, they are not formatted ahead of time
+    assert pyap_log.records[0].args == (
+        "critics_score",
+        "audience_score",
+        "mpaa_rating",
+        0.5,
+        2,
+    )

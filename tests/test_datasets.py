@@ -1,5 +1,7 @@
 """Tests for `pyap.datasets.load_movies()`."""
 
+import logging
+
 import pytest
 from pandas.api.types import is_numeric_dtype, is_string_dtype
 
@@ -26,3 +28,24 @@ def test_movies_sample_rows_come_from_movies(movies, movies_sample):
     assert len(movies_sample) == 27
     assert set(movies_sample["title"]) <= set(movies["title"])
     assert set(movies_sample["mpaa_rating"]) == set(movies["mpaa_rating"])
+
+
+def test_load_movies_logs_the_rows_it_loaded(pyap_log):
+    load_movies.cache_clear()  # load_movies() is cached: only the first call logs
+    movies = load_movies()
+
+    assert len(pyap_log.records) == 1
+    record = pyap_log.records[0]
+    assert record.name == "pyap.datasets"
+    assert record.levelno == logging.INFO
+    assert f"Loaded {len(movies)} rows from" in record.getMessage()
+
+
+def test_load_movies_does_not_log_when_cached(pyap_log):
+    load_movies.cache_clear()
+    load_movies()
+    pyap_log.clear()
+
+    load_movies()
+
+    assert pyap_log.records == []
