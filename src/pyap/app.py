@@ -4,17 +4,18 @@
 Defines the UI (`app_ui`), the server function (`server()`), and the
 `app` object that `shiny run` looks for. The sidebar inputs come from
 `pyap.mod_var_input` and the plot from `pyap.mod_scatter_display`. The
-data are read from `movies.csv` in the working directory when this
-module is imported.
+data come from `pyap.datasets.load_movies()`, which reads the
+`movies.csv` file shipped inside the package, so this module can be
+imported from any working directory.
 """
 
 from shiny import App, ui
-import pandas as pd
 
+from pyap.datasets import load_movies
 from pyap.mod_var_input import var_input_ui, var_input_server
 from pyap.mod_scatter_display import scatter_display_ui, scatter_display_server
 
-movies = pd.read_csv("movies.csv")
+movies = load_movies()
 
 app_ui = ui.page_sidebar(
     ui.sidebar(var_input_ui("vars")),

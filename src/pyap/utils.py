@@ -49,9 +49,9 @@ def scatter_plot(df, x_var, y_var, col_var, alpha_var, size_var, title=""):
 
     Examples
     --------
-    >>> import pandas as pd
+    >>> from pyap.datasets import load_movies
     >>> from pyap.utils import scatter_plot
-    >>> movies = pd.read_csv("movies.csv")
+    >>> movies = load_movies()
     >>> fig = scatter_plot(movies, "critics_score", "audience_score",
     ...                    "mpaa_rating", 0.4, 3)
     """
