@@ -24,12 +24,14 @@ build-backend = "uv_build"
 dev = [
     "pdoc>=16.0.0",
     "pytest>=9.2.0",
+    "pytest-playwright>=0.10.0",
     "syrupy>=7.0.4",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "src"]
-addopts = "--doctest-modules --strict-markers"
+addopts = "--doctest-modules --strict-markers -m 'not e2e'"
 markers = [
     "spec(id): ties a test to a specification id in tests/specs.md",
+    "e2e: browser tests that launch the app (run with -m e2e)",
 ]

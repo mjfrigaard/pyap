@@ -27,6 +27,7 @@ _logs/
 # Testing
 .pytest_cache/
 .coverage
+test-results/
 htmlcov/
 .tox/
 

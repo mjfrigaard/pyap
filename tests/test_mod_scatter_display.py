@@ -40,6 +40,21 @@ def test_scatter_display_server_renders_the_plot(movies, var_inputs, aes_inputs)
         assert plot.value["src"].startswith("data:image/png;base64,")
 
 
+@pytest.mark.spec("S3")
+def test_scatter_display_server_exports_what_the_plot_is_built_from(
+    movies, var_inputs, aes_inputs
+):
+    server = make_server(movies, var_inputs, aes_inputs)
+
+    with test_server(server) as ts:
+        assert ts.get_export("plot-x") == "critics_score"
+        assert ts.get_export("plot-y") == "audience_score"
+        assert ts.get_export("plot-z") == "mpaa_rating"
+        assert ts.get_export("plot-alpha") == 0.4
+        assert ts.get_export("plot-size") == 2
+        assert ts.get_export("plot-title") == "Movie Scores"
+
+
 def test_scatter_display_server_reports_a_bad_column(
     movies, var_inputs, aes_inputs, pyap_log
 ):
