@@ -57,3 +57,4 @@ uv run shiny run pyap.app:app
 | `07_data` | Ship `movies.csv` inside the package (`src/pyap/data/`) and read it with `importlib.resources` |
 | `08_launch` | Add `create_app()` and `run()`, a `pyap` console command, a root `app.py`, and relative imports |
 | `09_www` | Ship static resources (`src/pyap/www/`: CSS and a logo) and serve them with `static_assets` and `ui.include_css()` |
+| `10_debugger` | Debug the app with the IDE debugger: a `.vscode/launch.json` that starts `shiny run pyap.app:app` under debugpy (VS Code and Positron) |
