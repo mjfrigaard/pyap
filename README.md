@@ -60,3 +60,4 @@ uv run shiny run pyap.app:app
 | `10_debugger` | Debug the app with the IDE debugger: a `.vscode/launch.json` that starts `shiny run pyap.app:app` under debugpy (VS Code and Positron) |
 | `11_debug-print` | Print debugging: `print()` in a `reactive.effect`, and `ui.output_code()` with `render.code` to show the module inputs and (with `dir(input)`) every app input in the UI |
 | `12.1_debug-mods` | Split the input module into variables (`mod_var_input.py`) and aesthetics (`mod_aes_input.py`), and show each module's inputs in the UI to debug module namespaces |
+| `12.2_mod-comms` | Debug module communication: the reactives returned by the two input modules flow into `scatter_display_server()`, which has a bug in the key it reads (`KeyError: 'x'`) to track down |

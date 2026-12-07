@@ -63,5 +63,5 @@ def scatter_display_server(input, output, session, df, var_inputs, aes_inputs):
             col_var=var_vals["z"],
             alpha_var=aes_vals["alpha"],
             size_var=aes_vals["size"],
-            title=aes_vals["title"],
+            title=aes_vals["x"],
         )

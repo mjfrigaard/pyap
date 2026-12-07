@@ -12,11 +12,13 @@ def aes_input_ui():
     Returns
     -------
     shiny.ui.TagList
-        Sliders for alpha and size, a text box for the plot title, the
-        button that updates the title, and the `vals` code output that
-        shows this module's inputs (debugging).
+        The `vals` code output that shows this module's inputs (debugging),
+        sliders for alpha and size, a text box for the plot title, and the
+        button that updates the title.
     """
     return ui.TagList(
+        ui.strong(ui.code("aes_input"), " module reactive ", ui.code("inputs")),
+        ui.output_code("vals"),
         ui.input_slider("alpha", "Alpha:", min=0.0, max=1.0, value=0.4, step=0.05),
         ui.input_slider("size", "Size:", min=1, max=5, value=2),
         ui.input_text(
@@ -25,8 +27,6 @@ def aes_input_ui():
             placeholder="Enter text to be used as plot title",
         ),
         ui.input_action_button("update_plot_title", "Update plot title"),
-        ui.strong(ui.code("aes_input"), " module reactive ", ui.code("inputs")),
-        ui.output_code("vals"),
     )
 
 

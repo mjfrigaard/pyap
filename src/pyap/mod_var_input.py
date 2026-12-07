@@ -12,10 +12,12 @@ def var_input_ui():
     Returns
     -------
     shiny.ui.TagList
-        Dropdowns for the x, y, and color variables, and the `vals` code
-        output that shows this module's inputs (debugging).
+        The `vals` code output that shows this module's inputs (debugging),
+        and dropdowns for the x, y, and color variables.
     """
     return ui.TagList(
+        ui.strong(ui.code("var_input"), " module reactive ", ui.code("inputs")),
+        ui.output_code("vals"),
         ui.input_select(
             "y",
             "Y-axis:",
@@ -52,8 +54,6 @@ def var_input_ui():
             },
             selected="mpaa_rating",
         ),
-        ui.strong(ui.code("var_input"), " module reactive ", ui.code("inputs")),
-        ui.output_code("vals"),
     )
 
 
