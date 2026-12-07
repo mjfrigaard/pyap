@@ -31,7 +31,13 @@ uv sync
 Run the app with:
 
 ```bash
-uv run shiny run src/pyap/app.py
+uv run pyap
+```
+
+or with the module path (`shiny run src/pyap/app.py` no longer works, because the package modules now use relative imports):
+
+```bash
+uv run shiny run pyap.app:app
 ```
 
 ## Branches
@@ -49,3 +55,4 @@ uv run shiny run src/pyap/app.py
 | `06.1_exports` | Export `scatter_plot()` from `__init__.py` with `__all__` |
 | `06.2_imports` | Audit imports with deptry and remove the unused `numpy` dependency |
 | `07_data` | Ship `movies.csv` inside the package (`src/pyap/data/`) and read it with `importlib.resources` |
+| `08_launch` | Add `create_app()` and `run()`, a `pyap` console command, a root `app.py`, and relative imports |

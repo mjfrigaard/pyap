@@ -2,7 +2,7 @@
 
 from shiny import module, render, ui
 
-from pyap.utils import scatter_plot
+from .utils import scatter_plot
 
 
 @module.ui

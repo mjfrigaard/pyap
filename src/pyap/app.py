@@ -1,44 +1,56 @@
-# Run with: uv run shiny run src/pyap/app.py
+# Run with: uv run pyap
 """Shiny app for exploring the movies data.
 
-Defines the UI (`app_ui`), the server function (`server()`), and the
-`app` object that `shiny run` looks for. The sidebar inputs come from
-`pyap.mod_var_input` and the plot from `pyap.mod_scatter_display`. The
-data come from `pyap.datasets.load_movies()`, which reads the
-`movies.csv` file shipped inside the package, so this module can be
-imported from any working directory.
+Defines the UI (`app_ui()`), the server function (`app_server()`), the
+`create_app()` factory, the `app` object that `shiny run` looks for, and
+the `run()` launcher. The sidebar inputs come from `pyap.mod_var_input`
+and the plot from `pyap.mod_scatter_display`. The data come from
+`pyap.datasets.load_movies()`.
+
+The app is launched as a module (`pyap.app:app`), not by file path, so
+the modules in this package import each other with relative imports.
 """
 
-from shiny import App, ui
+import shiny
+from shiny import App, Inputs, Outputs, Session, ui
 
-from pyap.datasets import load_movies
-from pyap.mod_var_input import var_input_ui, var_input_server
-from pyap.mod_scatter_display import scatter_display_ui, scatter_display_server
-
-movies = load_movies()
-
-app_ui = ui.page_sidebar(
-    ui.sidebar(var_input_ui("vars")),
-    ui.p(
-        "These data were obtained from ",
-        ui.a("IMDB", href="http://www.imdb.com/"),
-        " and ",
-        ui.a("Rotten Tomatoes", href="https://www.rottentomatoes.com/"),
-        ".",
-    ),
-    ui.p(
-        f"The data represent {len(movies)} randomly sampled movies "
-        "released between 1972 to 2014 in the United States."
-    ),
-    scatter_display_ui("plot"),
-)
+from .datasets import load_movies
+from .mod_scatter_display import scatter_display_server, scatter_display_ui
+from .mod_var_input import var_input_server, var_input_ui
 
 
-def server(input, output, session):
+def app_ui() -> ui.Tag:
+    """Build the UI for the movies app.
+
+    Returns
+    -------
+    shiny.ui.Tag
+        A sidebar page holding the inputs from `var_input_ui()`, a note
+        on the data source, and the plot from `scatter_display_ui()`.
+    """
+    movies = load_movies()
+    return ui.page_sidebar(
+        ui.sidebar(var_input_ui("vars")),
+        ui.p(
+            "These data were obtained from ",
+            ui.a("IMDB", href="http://www.imdb.com/"),
+            " and ",
+            ui.a("Rotten Tomatoes", href="https://www.rottentomatoes.com/"),
+            ".",
+        ),
+        ui.p(
+            f"The data represent {len(movies)} randomly sampled movies "
+            "released between 1972 to 2014 in the United States."
+        ),
+        scatter_display_ui("plot"),
+    )
+
+
+def app_server(input: Inputs, output: Outputs, session: Session) -> None:
     """Server logic for the movies app.
 
     Calls the server function of each module with the same id used in
-    `app_ui`, and passes the selected inputs from `var_input_server()`
+    `app_ui()`, and passes the selected inputs from `var_input_server()`
     to `scatter_display_server()`.
 
     Parameters
@@ -51,7 +63,86 @@ def server(input, output, session):
         The current user session.
     """
     selected_vars = var_input_server("vars")
-    scatter_display_server("plot", df=movies, var_inputs=selected_vars)
+    scatter_display_server("plot", df=load_movies(), var_inputs=selected_vars)
 
 
-app = App(app_ui, server)
+def create_app() -> App:
+    """Create the movies app.
+
+    Returns
+    -------
+    shiny.App
+        The app built from `app_ui()` and `app_server()`.
+
+    Notes
+    -----
+    Call tree, from ``call_tree_dir("src/pyap", root="create_app")``
+    (callgrove)::
+
+        █─create_app
+        ├─█─app_ui
+        │ ├─load_movies
+        │ ├─var_input_ui
+        │ └─scatter_display_ui
+        └─█─app_server
+          ├─█─var_input_server
+          │ ├─var_input_server.plot_title
+          │ └─var_input_server.selected
+          ├─█─scatter_display_server
+          │ └─█─scatter_display_server.scatterplot
+          │   └─scatter_plot
+          └─load_movies
+
+    Examples
+    --------
+    >>> from pyap.app import create_app
+    >>> type(create_app()).__name__
+    'App'
+    """
+    return App(app_ui(), app_server)
+
+
+app = create_app()
+
+
+def run(
+    host: str = "127.0.0.1",
+    port: int = 8000,
+    reload: bool = False,
+    launch_browser: bool = True,
+) -> None:
+    """Launch the movies app.
+
+    Starts a Shiny server with `shiny.run_app()`. The app is passed as the
+    import string ``"pyap.app:app"`` (not the `App` object), which is what
+    lets ``reload=True`` restart the app when the code changes. This is
+    also the function behind the ``pyap`` console command.
+
+    Parameters
+    ----------
+    host : str, optional
+        Host address to listen on. The default is ``"127.0.0.1"``.
+    port : int, optional
+        Port to listen on. The default is ``8000``; use ``0`` to pick a
+        random free port.
+    reload : bool, optional
+        Restart the app when the source files change.
+    launch_browser : bool, optional
+        Open the app in a browser once the server starts.
+
+    Examples
+    --------
+    Starting a server blocks the console, so this example is not a
+    doctest::
+
+        from pyap import run
+
+        run(port=8080)
+    """
+    shiny.run_app(
+        "pyap.app:app",
+        host=host,
+        port=port,
+        reload=reload,
+        launch_browser=launch_browser,
+    )
