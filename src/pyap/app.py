@@ -5,11 +5,15 @@ Defines the UI (`app_ui()`), the server function (`app_server()`), the
 `create_app()` factory, the `app` object that `shiny run` looks for, and
 the `run()` launcher. The sidebar inputs come from `pyap.mod_var_input`
 and the plot from `pyap.mod_scatter_display`. The data come from
-`pyap.datasets.load_movies()`.
+`pyap.datasets.load_movies()`. The CSS and logo are in the package's
+`www/` folder: the stylesheet is added with `ui.include_css()` and the
+folder is served at `/www` with `static_assets`.
 
 The app is launched as a module (`pyap.app:app`), not by file path, so
 the modules in this package import each other with relative imports.
 """
+
+from pathlib import Path
 
 import shiny
 from shiny import App, Inputs, Outputs, Session, ui
@@ -18,6 +22,9 @@ from .datasets import load_movies
 from .mod_scatter_display import scatter_display_server, scatter_display_ui
 from .mod_var_input import var_input_server, var_input_ui
 
+WWW = Path(__file__).parent / "www"
+"""Folder of static resources (CSS and images) shipped with the package."""
+
 
 def app_ui() -> ui.Tag:
     """Build the UI for the movies app.
@@ -25,12 +32,22 @@ def app_ui() -> ui.Tag:
     Returns
     -------
     shiny.ui.Tag
-        A sidebar page holding the inputs from `var_input_ui()`, a note
-        on the data source, and the plot from `scatter_display_ui()`.
+        A sidebar page holding the logo, the inputs from
+        `var_input_ui()`, a note on the data source, and the plot from
+        `scatter_display_ui()`.
     """
     movies = load_movies()
     return ui.page_sidebar(
-        ui.sidebar(var_input_ui("vars")),
+        ui.sidebar(
+            ui.img(
+                src="www/shiny.png",
+                alt="Shiny logo",
+                height=60,
+                class_="pyap-logo",
+            ),
+            var_input_ui("vars"),
+        ),
+        ui.include_css(WWW / "style.css"),
         ui.p(
             "These data were obtained from ",
             ui.a("IMDB", href="http://www.imdb.com/"),
@@ -72,7 +89,8 @@ def create_app() -> App:
     Returns
     -------
     shiny.App
-        The app built from `app_ui()` and `app_server()`.
+        The app built from `app_ui()` and `app_server()`, with the
+        package's `www/` folder served at `/www`.
 
     Notes
     -----
@@ -99,7 +117,7 @@ def create_app() -> App:
     >>> type(create_app()).__name__
     'App'
     """
-    return App(app_ui(), app_server)
+    return App(app_ui(), app_server, static_assets={"/www": WWW})
 
 
 app = create_app()

@@ -1,0 +1,10 @@
+/* Styles for the pyap movies app (loaded with ui.include_css()). */
+
+.pyap-logo {
+  display: block;
+  margin: 10px auto 20px auto;
+}
+
+.bslib-sidebar-layout > .sidebar {
+  background-color: #f4f8fb;
+}

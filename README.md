@@ -56,3 +56,4 @@ uv run shiny run pyap.app:app
 | `06.2_imports` | Audit imports with deptry and remove the unused `numpy` dependency |
 | `07_data` | Ship `movies.csv` inside the package (`src/pyap/data/`) and read it with `importlib.resources` |
 | `08_launch` | Add `create_app()` and `run()`, a `pyap` console command, a root `app.py`, and relative imports |
+| `09_www` | Ship static resources (`src/pyap/www/`: CSS and a logo) and serve them with `static_assets` and `ui.include_css()` |
