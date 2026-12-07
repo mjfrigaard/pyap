@@ -24,6 +24,7 @@ build-backend = "uv_build"
 dev = [
     "pdoc>=16.0.0",
     "pytest>=9.2.0",
+    "syrupy>=7.0.4",
 ]
 
 [tool.pytest.ini_options]

@@ -1,8 +1,8 @@
-"""Plotting utilities for the pyap movies app.
+"""Utilities for the pyap movies app: a scatter plot and a text logo.
 
-The functions in this module are plain matplotlib code with no Shiny
-dependencies, so they can be called from the app, from a test, or from
-the Python console.
+The functions in this module are plain matplotlib and string code with no
+Shiny dependencies, so they can be called from the app, from a test, or
+from the Python console.
 """
 
 import logging
@@ -96,3 +96,63 @@ def scatter_plot(df, x_var, y_var, col_var, alpha_var, size_var, title=""):
     plt.tight_layout()
 
     return fig
+
+
+def text_logo(size: str = "h3") -> str:
+    r"""Create a text logo as an HTML string.
+
+    The logo is a face between arrows, drawn with text characters and
+    wrapped in a heading tag (``h1`` to ``h6``). The function returns a
+    plain string, so it has no Shiny dependency; wrap it in `shiny.ui.HTML()`
+    to show it in an app.
+
+    Parameters
+    ----------
+    size : str, optional
+        The heading tag around the logo: ``"h1"``, ``"h2"``, ``"h3"``,
+        ``"h4"``, ``"h5"``, or ``"h6"``. The default is ``"h3"``.
+
+    Returns
+    -------
+    str
+        The HTML for the logo (one tag per line, ending in a newline).
+
+    Raises
+    ------
+    ValueError
+        If `size` is not one of ``"h1"`` to ``"h6"``.
+
+    Examples
+    --------
+    >>> from pyap.utils import text_logo
+    >>> print(text_logo())
+    <span>
+      <h3>
+        <code>√\/--‹(•_•)›--√\/</code>
+      </h3>
+    </span>
+    <BLANKLINE>
+    >>> print(text_logo("h1"))
+    <span>
+      <h1>
+        <code>√\/--‹(•_•)›--√\/</code>
+      </h1>
+    </span>
+    <BLANKLINE>
+    >>> text_logo("massive")
+    Traceback (most recent call last):
+        ...
+    ValueError: size must be one of h1, h2, h3, h4, h5, or h6, not 'massive'
+    """
+    sizes = ("h1", "h2", "h3", "h4", "h5", "h6")
+    if size not in sizes:
+        raise ValueError(
+            f"size must be one of {', '.join(sizes[:-1])}, or {sizes[-1]}, not {size!r}"
+        )
+    return (
+        "<span>\n"
+        f"  <{size}>\n"
+        "    <code>√\\/--‹(•_•)›--√\\/</code>\n"
+        f"  </{size}>\n"
+        "</span>\n"
+    )
