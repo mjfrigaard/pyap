@@ -61,6 +61,18 @@ def pyap_log(caplog: pytest.LogCaptureFixture):
 
 
 @pytest.fixture
+def var_inputs() -> dict:
+    """What `var_input_server()` returns for the app's starting dropdowns."""
+    return {"x": "critics_score", "y": "audience_score", "z": "mpaa_rating"}
+
+
+@pytest.fixture
+def aes_inputs() -> dict:
+    """What `aes_input_server()` returns for a plot with a title."""
+    return {"alpha": 0.4, "size": 2, "title": "Movie Scores"}
+
+
+@pytest.fixture
 def movies() -> pd.DataFrame:
     """The movies data shipped with pyap (a copy, so a test can change it)."""
     return load_movies().copy()
