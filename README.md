@@ -47,3 +47,4 @@ uv run shiny run src/pyap/app.py
 | `03.3_create-package` | Full Python package structure |
 | `04_dev` | Development workflow: light grid added to `scatter_plot()` |
 | `06.1_exports` | Export `scatter_plot()` from `__init__.py` with `__all__` |
+| `06.2_imports` | Audit imports with deptry and remove the unused `numpy` dependency |
