@@ -38,6 +38,33 @@ def test_scatter_plot_initial_inputs_on_movies(movies):
     assert labels == ["G", "NC-17", "PG", "PG-13", "R", "Unrated"]
 
 
+@pytest.mark.spec("S2")
+@pytest.mark.parametrize(
+    "col_var",
+    ["title_type", "genre", "mpaa_rating", "critics_rating", "audience_rating"],
+)
+def test_scatter_plot_colors_by_every_app_variable(movies_sample, col_var):
+    """Scenario: each variable in the app's `Color by` dropdown can color the plot."""
+    fig = scatter_plot(
+        movies_sample, "critics_score", "audience_score", col_var, 0.5, 2
+    )
+    legend = fig.axes[0].get_legend()
+    assert len(legend.get_texts()) == movies_sample[col_var].nunique()
+
+
+@pytest.mark.spec("S2")
+@pytest.mark.parametrize(
+    "var",
+    ["imdb_rating", "imdb_num_votes", "critics_score", "audience_score", "runtime"],
+)
+def test_scatter_plot_plots_every_app_variable(movies_sample, var):
+    """Scenario: each variable in the x and y dropdowns can be plotted."""
+    fig = scatter_plot(movies_sample, var, var, "mpaa_rating", 0.5, 2)
+    ax = fig.axes[0]
+    assert ax.get_xlabel() == var.replace("_", " ").title()
+    assert len(ax.collections) == 6
+
+
 @pytest.mark.spec("S3")
 def test_scatter_plot_sets_alpha_and_size(scatter_args):
     fig = scatter_plot(**{**scatter_args, "alpha_var": 0.3, "size_var": 4})

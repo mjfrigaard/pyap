@@ -19,3 +19,10 @@ def test_load_movies_has_categorical_variables():
     for column in ["mpaa_rating", "genre"]:
         assert is_string_dtype(movies[column]), column
     assert set(movies["mpaa_rating"]) == {"G", "NC-17", "PG", "PG-13", "R", "Unrated"}
+
+
+def test_movies_sample_rows_come_from_movies(movies, movies_sample):
+    """The sample file is made from the packaged data (see `tests/data/`)."""
+    assert len(movies_sample) == 27
+    assert set(movies_sample["title"]) <= set(movies["title"])
+    assert set(movies_sample["mpaa_rating"]) == set(movies["mpaa_rating"])
