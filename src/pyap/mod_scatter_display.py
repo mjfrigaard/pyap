@@ -31,7 +31,7 @@ def scatter_display_ui():
 
 
 @module.server
-def scatter_display_server(input, output, session, df, var_inputs):
+def scatter_display_server(input, output, session, df, var_inputs, aes_inputs):
     """Render the scatter plot from the selected inputs.
 
     Parameters
@@ -45,18 +45,23 @@ def scatter_display_server(input, output, session, df, var_inputs):
     df : pandas.DataFrame
         The movies data.
     var_inputs : shiny.reactive.Calc
-        The reactive returned by `var_input_server()`.
+        The reactive returned by `var_input_server()` (keys `x`, `y`,
+        and `z`).
+    aes_inputs : shiny.reactive.Calc
+        The reactive returned by `aes_input_server()` (keys `alpha`,
+        `size`, and `title`).
     """
 
     @render.plot
     def scatterplot():
-        vals = var_inputs()
+        var_vals = var_inputs()
+        aes_vals = aes_inputs()
         return scatter_plot(
             df=df,
-            x_var=vals["x"],
-            y_var=vals["y"],
-            col_var=vals["z"],
-            alpha_var=vals["alpha"],
-            size_var=vals["size"],
-            title=vals["title"],
+            x_var=var_vals["x"],
+            y_var=var_vals["y"],
+            col_var=var_vals["z"],
+            alpha_var=aes_vals["alpha"],
+            size_var=aes_vals["size"],
+            title=aes_vals["title"],
         )

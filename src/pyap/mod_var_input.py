@@ -1,4 +1,4 @@
-"""Input module: the sidebar controls for the scatter plot."""
+"""Input module: the variables (x, y, and color) for the scatter plot."""
 
 from pprint import pformat
 
@@ -7,15 +7,13 @@ from shiny import module, reactive, render, ui
 
 @module.ui
 def var_input_ui():
-    """Sidebar inputs for the scatter plot.
+    """Sidebar inputs for the plot variables.
 
     Returns
     -------
     shiny.ui.TagList
-        Dropdowns for the x, y, and color variables, sliders for alpha
-        and size, a text box for the plot title, and the button that
-        updates the title. The `var_vals` code output below the dropdowns
-        shows the selected x, y, and color variables (print debugging).
+        Dropdowns for the x, y, and color variables, and the `vals` code
+        output that shows this module's inputs (debugging).
     """
     return ui.TagList(
         ui.input_select(
@@ -54,69 +52,40 @@ def var_input_ui():
             },
             selected="mpaa_rating",
         ),
-        ui.output_code("var_vals"),
-        ui.input_slider("alpha", "Alpha:", min=0.0, max=1.0, value=0.4, step=0.05),
-        ui.input_slider("size", "Size:", min=1, max=5, value=2),
-        ui.input_text(
-            "plot_title",
-            "Plot title",
-            placeholder="Enter text to be used as plot title",
-        ),
-        ui.input_action_button("update_plot_title", "Update plot title"),
+        ui.strong(ui.code("var_input"), " module reactive ", ui.code("inputs")),
+        ui.output_code("vals"),
     )
 
 
 @module.server
 def var_input_server(input, output, session):
-    """Collect the sidebar inputs into one reactive value.
+    """Collect the variable inputs into one reactive value.
 
     Parameters
     ----------
     input : shiny.Inputs
-        Inputs from `var_input_ui()` (`x`, `y`, `z`, `alpha`, `size`,
-        `plot_title`, and `update_plot_title`).
+        Inputs from `var_input_ui()` (`x`, `y`, and `z`).
     output : shiny.Outputs
-        Outputs rendered by the module (`var_vals`, the selected variables).
+        Outputs rendered by the module (`vals`, the module's inputs).
     session : shiny.Session
         The current user session.
 
     Returns
     -------
     shiny.reactive.Calc
-        A reactive calculation that returns a dict with the keys `x`,
-        `y`, `z`, `alpha`, `size`, and `title`. The title only changes
-        when the `update_plot_title` button is clicked.
+        A reactive calculation that returns a dict with the keys `x`, `y`,
+        and `z`.
     """
 
-    # print debugging: print the selected variables to the console
-    @reactive.effect
-    @reactive.event(input.x, input.y, input.z, ignore_init=False)
-    def _print_vars():
-        print("Selected x, y, and color:")
-        print({"x": input.x(), "y": input.y(), "color": input.z()})
-
-    # print debugging: show the selected variables in the UI
+    # debugging: show this module's inputs (bare ids) in the UI
     @render.code
-    def var_vals():
+    def vals():
         return pformat(
-            {"x": input.x(), "y": input.y(), "color": input.z()}, sort_dicts=False
+            {"x": input.x(), "y": input.y(), "z": input.z()}, sort_dicts=False
         )
-
-    # only updates title when button is clicked, runs on init with empty string
-    @reactive.calc
-    @reactive.event(input.update_plot_title, ignore_none=False, ignore_init=False)
-    def plot_title():
-        return input.plot_title().title()
 
     @reactive.calc
     def selected():
-        return {
-            "x": input.x(),
-            "y": input.y(),
-            "z": input.z(),
-            "alpha": input.alpha(),
-            "size": input.size(),
-            "title": plot_title(),
-        }
+        return {"x": input.x(), "y": input.y(), "z": input.z()}
 
     return selected

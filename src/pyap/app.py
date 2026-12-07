@@ -4,10 +4,11 @@
 Defines the UI (`app_ui()`), the server function (`app_server()`), the
 `create_app()` factory, the `app` object that `shiny run` looks for, and
 the `run()` launcher. The sidebar inputs come from `pyap.mod_var_input`
-and the plot from `pyap.mod_scatter_display`. The data come from
-`pyap.datasets.load_movies()`. The CSS and logo are in the package's
-`www/` folder: the stylesheet is added with `ui.include_css()` and the
-folder is served at `/www` with `static_assets`.
+(variables) and `pyap.mod_aes_input` (aesthetics), and the plot from
+`pyap.mod_scatter_display`. The data come from `pyap.datasets.load_movies()`.
+The CSS and logo are in the package's `www/` folder: the stylesheet is
+added with `ui.include_css()` and the folder is served at `/www` with
+`static_assets`.
 
 The app is launched as a module (`pyap.app:app`), not by file path, so
 the modules in this package import each other with relative imports.
@@ -20,6 +21,7 @@ import shiny
 from shiny import App, Inputs, Outputs, Session, render, ui
 
 from .datasets import load_movies
+from .mod_aes_input import aes_input_server, aes_input_ui
 from .mod_scatter_display import scatter_display_server, scatter_display_ui
 from .mod_var_input import var_input_server, var_input_ui
 
@@ -33,8 +35,8 @@ def app_ui() -> ui.Tag:
     Returns
     -------
     shiny.ui.Tag
-        A sidebar page holding the logo, the inputs from
-        `var_input_ui()`, a note on the data source, the app's reactive
+        A sidebar page holding the logo, the inputs from `var_input_ui()`
+        and `aes_input_ui()`, a note on the data source, the app's reactive
         values (`app_vals`, print debugging), and the plot from
         `scatter_display_ui()`.
     """
@@ -48,6 +50,7 @@ def app_ui() -> ui.Tag:
                 class_="pyap-logo",
             ),
             var_input_ui("vars"),
+            aes_input_ui("aes"),
         ),
         ui.include_css(WWW / "style.css"),
         ui.p(
@@ -71,8 +74,8 @@ def app_server(input: Inputs, output: Outputs, session: Session) -> None:
     """Server logic for the movies app.
 
     Calls the server function of each module with the same id used in
-    `app_ui()`, and passes the selected inputs from `var_input_server()`
-    to `scatter_display_server()`.
+    `app_ui()`, and passes the reactives returned by `var_input_server()`
+    and `aes_input_server()` to `scatter_display_server()`.
 
     Parameters
     ----------
@@ -89,7 +92,13 @@ def app_server(input: Inputs, output: Outputs, session: Session) -> None:
         return pformat({key: input[key]() for key in dir(input)})
 
     selected_vars = var_input_server("vars")
-    scatter_display_server("plot", df=load_movies(), var_inputs=selected_vars)
+    selected_aes = aes_input_server("aes")
+    scatter_display_server(
+        "plot",
+        df=load_movies(),
+        var_inputs=selected_vars,
+        aes_inputs=selected_aes,
+    )
 
 
 def create_app() -> App:
@@ -110,13 +119,16 @@ def create_app() -> App:
         ├─█─app_ui
         │ ├─load_movies
         │ ├─var_input_ui
+        │ ├─aes_input_ui
         │ └─scatter_display_ui
         └─█─app_server
           ├─█─var_input_server
-          │ ├─var_input_server._print_vars
-          │ ├─var_input_server.var_vals
-          │ ├─var_input_server.plot_title
+          │ ├─var_input_server.vals
           │ └─var_input_server.selected
+          ├─█─aes_input_server
+          │ ├─aes_input_server.vals
+          │ ├─aes_input_server.plot_title
+          │ └─aes_input_server.selected
           ├─█─scatter_display_server
           │ └─█─scatter_display_server.scatterplot
           │   └─scatter_plot
