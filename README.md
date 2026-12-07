@@ -58,3 +58,4 @@ uv run shiny run pyap.app:app
 | `08_launch` | Add `create_app()` and `run()`, a `pyap` console command, a root `app.py`, and relative imports |
 | `09_www` | Ship static resources (`src/pyap/www/`: CSS and a logo) and serve them with `static_assets` and `ui.include_css()` |
 | `10_debugger` | Debug the app with the IDE debugger: a `.vscode/launch.json` that starts `shiny run pyap.app:app` under debugpy (VS Code and Positron) |
+| `11_debug-print` | Print debugging: `print()` in a `reactive.effect`, and `ui.output_code()` with `render.code` to show the module inputs and (with `dir(input)`) every app input in the UI |

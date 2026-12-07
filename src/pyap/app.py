@@ -14,9 +14,10 @@ the modules in this package import each other with relative imports.
 """
 
 from pathlib import Path
+from pprint import pformat
 
 import shiny
-from shiny import App, Inputs, Outputs, Session, ui
+from shiny import App, Inputs, Outputs, Session, render, ui
 
 from .datasets import load_movies
 from .mod_scatter_display import scatter_display_server, scatter_display_ui
@@ -33,7 +34,8 @@ def app_ui() -> ui.Tag:
     -------
     shiny.ui.Tag
         A sidebar page holding the logo, the inputs from
-        `var_input_ui()`, a note on the data source, and the plot from
+        `var_input_ui()`, a note on the data source, the app's reactive
+        values (`app_vals`, print debugging), and the plot from
         `scatter_display_ui()`.
     """
     movies = load_movies()
@@ -59,6 +61,8 @@ def app_ui() -> ui.Tag:
             f"The data represent {len(movies)} randomly sampled movies "
             "released between 1972 to 2014 in the United States."
         ),
+        ui.strong(ui.code("app_server()"), " reactive values"),
+        ui.output_code("app_vals"),
         scatter_display_ui("plot"),
     )
 
@@ -75,10 +79,15 @@ def app_server(input: Inputs, output: Outputs, session: Session) -> None:
     input : shiny.Inputs
         Inputs for the app (each module reads its own).
     output : shiny.Outputs
-        Outputs for the app (each module renders its own).
+        Outputs for the app (`app_vals`; each module renders its own).
     session : shiny.Session
         The current user session.
     """
+    # print debugging: show every input (module inputs have the module id)
+    @render.code
+    def app_vals():
+        return pformat({key: input[key]() for key in dir(input)})
+
     selected_vars = var_input_server("vars")
     scatter_display_server("plot", df=load_movies(), var_inputs=selected_vars)
 
@@ -104,12 +113,15 @@ def create_app() -> App:
         │ └─scatter_display_ui
         └─█─app_server
           ├─█─var_input_server
+          │ ├─var_input_server._print_vars
+          │ ├─var_input_server.var_vals
           │ ├─var_input_server.plot_title
           │ └─var_input_server.selected
           ├─█─scatter_display_server
           │ └─█─scatter_display_server.scatterplot
           │   └─scatter_plot
-          └─load_movies
+          ├─load_movies
+          └─app_server.app_vals
 
     Examples
     --------
