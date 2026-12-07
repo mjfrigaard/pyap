@@ -1,8 +1,10 @@
 """Input module: the variables (x, y, and color) for the scatter plot."""
 
-from pprint import pformat
+import logging
 
-from shiny import module, reactive, render, ui
+from shiny import module, reactive, ui
+
+logger = logging.getLogger(__name__)
 
 
 @module.ui
@@ -12,12 +14,9 @@ def var_input_ui():
     Returns
     -------
     shiny.ui.TagList
-        The `vals` code output that shows this module's inputs (debugging),
-        and dropdowns for the x, y, and color variables.
+        Dropdowns for the x, y, and color variables.
     """
     return ui.TagList(
-        ui.strong(ui.code("var_input"), " module reactive ", ui.code("inputs")),
-        ui.output_code("vals"),
         ui.input_select(
             "y",
             "Y-axis:",
@@ -66,7 +65,7 @@ def var_input_server(input, output, session):
     input : shiny.Inputs
         Inputs from `var_input_ui()` (`x`, `y`, and `z`).
     output : shiny.Outputs
-        Outputs rendered by the module (`vals`, the module's inputs).
+        Unused; this module has no outputs.
     session : shiny.Session
         The current user session.
 
@@ -77,11 +76,17 @@ def var_input_server(input, output, session):
         and `z`.
     """
 
-    # debugging: show this module's inputs (bare ids) in the UI
-    @render.code
-    def vals():
-        return pformat(
-            {"x": input.x(), "y": input.y(), "z": input.z()}, sort_dicts=False
+    logger.debug("var_input_server started (session %s)", session.id)
+
+    @reactive.effect
+    @reactive.event(input.x, input.y, input.z, ignore_init=False)
+    def _log_vars():
+        logger.debug(
+            "Variables: x=%s, y=%s, z=%s (session %s)",
+            input.x(),
+            input.y(),
+            input.z(),
+            session.id,
         )
 
     @reactive.calc

@@ -5,8 +5,12 @@ dependencies, so they can be called from the app, from a test, or from
 the Python console.
 """
 
+import logging
+
 import matplotlib.pyplot as plt
 import pandas as pd
+
+logger = logging.getLogger(__name__)
 
 
 def scatter_plot(df, x_var, y_var, col_var, alpha_var, size_var, title=""):
@@ -55,6 +59,14 @@ def scatter_plot(df, x_var, y_var, col_var, alpha_var, size_var, title=""):
     >>> fig = scatter_plot(movies, "critics_score", "audience_score",
     ...                    "mpaa_rating", 0.4, 3)
     """
+    logger.debug(
+        "scatter_plot: x=%s, y=%s, color=%s, alpha=%s, size=%s",
+        x_var,
+        y_var,
+        col_var,
+        alpha_var,
+        size_var,
+    )
     fig, ax = plt.subplots()
 
     categories = sorted(df[col_var].dropna().unique())

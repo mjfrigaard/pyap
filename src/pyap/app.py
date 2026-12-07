@@ -10,20 +10,30 @@ The CSS and logo are in the package's `www/` folder: the stylesheet is
 added with `ui.include_css()` and the folder is served at `/www` with
 `static_assets`.
 
+Logging: each module logs through its own logger, and importing this
+module configures nothing. `run()` (the ``pyap`` command) calls
+`configure_logging()`, and so does the root ``app.py`` used for
+deployment. ``shiny run pyap.app:app`` does not, so it shows no `pyap`
+log lines; launch with ``uv run pyap`` to see them (see `pyap.logs` for
+the ``PYAP_LOG_LEVEL`` and ``PYAP_LOG_FILE`` settings).
+
 The app is launched as a module (`pyap.app:app`), not by file path, so
 the modules in this package import each other with relative imports.
 """
 
+import logging
 from pathlib import Path
-from pprint import pformat
 
 import shiny
-from shiny import App, Inputs, Outputs, Session, render, ui
+from shiny import App, Inputs, Outputs, Session, ui
 
 from .datasets import load_movies
+from .logs import configure_logging
 from .mod_aes_input import aes_input_server, aes_input_ui
 from .mod_scatter_display import scatter_display_server, scatter_display_ui
 from .mod_var_input import var_input_server, var_input_ui
+
+logger = logging.getLogger(__name__)
 
 WWW = Path(__file__).parent / "www"
 """Folder of static resources (CSS and images) shipped with the package."""
@@ -36,8 +46,7 @@ def app_ui() -> ui.Tag:
     -------
     shiny.ui.Tag
         A sidebar page holding the logo, the inputs from `var_input_ui()`
-        and `aes_input_ui()`, a note on the data source, the app's reactive
-        values (`app_vals`, print debugging), and the plot from
+        and `aes_input_ui()`, a note on the data source, and the plot from
         `scatter_display_ui()`.
     """
     movies = load_movies()
@@ -64,8 +73,6 @@ def app_ui() -> ui.Tag:
             f"The data represent {len(movies)} randomly sampled movies "
             "released between 1972 to 2014 in the United States."
         ),
-        ui.strong(ui.code("app_server()"), " reactive values"),
-        ui.output_code("app_vals"),
         scatter_display_ui("plot"),
     )
 
@@ -75,30 +82,34 @@ def app_server(input: Inputs, output: Outputs, session: Session) -> None:
 
     Calls the server function of each module with the same id used in
     `app_ui()`, and passes the reactives returned by `var_input_server()`
-    and `aes_input_server()` to `scatter_display_server()`.
+    and `aes_input_server()` to `scatter_display_server()`. The start and
+    end of each session are logged with the session id.
 
     Parameters
     ----------
     input : shiny.Inputs
         Inputs for the app (each module reads its own).
     output : shiny.Outputs
-        Outputs for the app (`app_vals`; each module renders its own).
+        Outputs for the app (each module renders its own).
     session : shiny.Session
         The current user session.
     """
-    # print debugging: show every input (module inputs have the module id)
-    @render.code
-    def app_vals():
-        return pformat({key: input[key]() for key in dir(input)})
+    logger.info("Session %s started", session.id)
+    session.on_ended(lambda: logger.info("Session %s ended", session.id))
 
-    selected_vars = var_input_server("vars")
-    selected_aes = aes_input_server("aes")
-    scatter_display_server(
-        "plot",
-        df=load_movies(),
-        var_inputs=selected_vars,
-        aes_inputs=selected_aes,
-    )
+    try:
+        selected_vars = var_input_server("vars")
+        selected_aes = aes_input_server("aes")
+        scatter_display_server(
+            "plot",
+            df=load_movies(),
+            var_inputs=selected_vars,
+            aes_inputs=selected_aes,
+        )
+    except Exception:
+        logger.exception("Could not start the modules (session %s)", session.id)
+        raise
+    logger.debug("app_server finished (session %s)", session.id)
 
 
 def create_app() -> App:
@@ -123,17 +134,16 @@ def create_app() -> App:
         │ └─scatter_display_ui
         └─█─app_server
           ├─█─var_input_server
-          │ ├─var_input_server.vals
+          │ ├─var_input_server._log_vars
           │ └─var_input_server.selected
           ├─█─aes_input_server
-          │ ├─aes_input_server.vals
+          │ ├─aes_input_server._check_aes
           │ ├─aes_input_server.plot_title
           │ └─aes_input_server.selected
           ├─█─scatter_display_server
           │ └─█─scatter_display_server.scatterplot
           │   └─scatter_plot
-          ├─load_movies
-          └─app_server.app_vals
+          └─load_movies
 
     Examples
     --------
@@ -141,6 +151,7 @@ def create_app() -> App:
     >>> type(create_app()).__name__
     'App'
     """
+    logger.info("Creating the movies app")
     return App(app_ui(), app_server, static_assets={"/www": WWW})
 
 
@@ -158,7 +169,8 @@ def run(
     Starts a Shiny server with `shiny.run_app()`. The app is passed as the
     import string ``"pyap.app:app"`` (not the `App` object), which is what
     lets ``reload=True`` restart the app when the code changes. This is
-    also the function behind the ``pyap`` console command.
+    also the function behind the ``pyap`` console command. It is the
+    entry point that sets up logging (`pyap.logs.configure_logging()`).
 
     Parameters
     ----------
@@ -181,6 +193,8 @@ def run(
 
         run(port=8080)
     """
+    configure_logging()
+    logger.info("Launching pyap at http://%s:%s", host, port)
     shiny.run_app(
         "pyap.app:app",
         host=host,

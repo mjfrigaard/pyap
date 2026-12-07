@@ -17,6 +17,10 @@ env/
 # Documentation
 docs/
 
+# Logs
+_logs/
+*.log
+
 # Jupyter
 .ipynb_checkpoints/
 

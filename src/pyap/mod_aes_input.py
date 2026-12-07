@@ -1,8 +1,10 @@
 """Input module: the aesthetics (alpha, size, and title) for the scatter plot."""
 
-from pprint import pformat
+import logging
 
-from shiny import module, reactive, render, ui
+from shiny import module, reactive, ui
+
+logger = logging.getLogger(__name__)
 
 
 @module.ui
@@ -12,13 +14,10 @@ def aes_input_ui():
     Returns
     -------
     shiny.ui.TagList
-        The `vals` code output that shows this module's inputs (debugging),
-        sliders for alpha and size, a text box for the plot title, and the
+        Sliders for alpha and size, a text box for the plot title, and the
         button that updates the title.
     """
     return ui.TagList(
-        ui.strong(ui.code("aes_input"), " module reactive ", ui.code("inputs")),
-        ui.output_code("vals"),
         ui.input_slider("alpha", "Alpha:", min=0.0, max=1.0, value=0.4, step=0.05),
         ui.input_slider("size", "Size:", min=1, max=5, value=2),
         ui.input_text(
@@ -42,7 +41,7 @@ def aes_input_server(input, output, session):
         this module that is `aes-x`, not the `vars-x` of the variable
         module.
     output : shiny.Outputs
-        Outputs rendered by the module (`vals`, the module's inputs).
+        Unused; this module has no outputs.
     session : shiny.Session
         The current user session.
 
@@ -54,18 +53,21 @@ def aes_input_server(input, output, session):
         `update_plot_title` button is clicked.
     """
 
-    # debugging: show this module's inputs (bare ids) in the UI
-    @render.code
-    def vals():
-        return pformat(
-            {
-                "alpha": input.alpha(),
-                "size": input.size(),
-                "x": input.x(),
-                "update_plot_title": input.update_plot_title(),
-            },
-            sort_dicts=False,
-        )
+    logger.debug("aes_input_server started (session %s)", session.id)
+
+    # the sliders limit the range, but log any value that gets past them
+    @reactive.effect
+    @reactive.event(input.alpha, input.size, ignore_init=False)
+    def _check_aes():
+        alpha, size = input.alpha(), input.size()
+        if not 0 <= alpha <= 1:
+            logger.warning("alpha=%s is not in 0 to 1 (session %s)", alpha, session.id)
+        elif size <= 0:
+            logger.error("size=%s must be positive (session %s)", size, session.id)
+        else:
+            logger.debug(
+                "Aesthetics: alpha=%s, size=%s (session %s)", alpha, size, session.id
+            )
 
     # only updates title when button is clicked, runs on init with empty string
     @reactive.calc

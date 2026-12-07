@@ -10,10 +10,19 @@ The public API is the names in `__all__`: `scatter_plot()`,
 `load_movies()`, and `run()` can be called as `pyap.scatter_plot()`,
 `pyap.load_movies()`, and `pyap.run()` after `import pyap`. Run `pyap`
 in a terminal (or `pyap.run()` in Python) to launch the app.
+
+Every module logs through ``logging.getLogger(__name__)``. The package
+adds only a `NullHandler`, so ``import pyap`` configures no logging.
+Handlers and levels are set in one place, `pyap.logs.configure_logging()`,
+which the entry points call: `pyap.run()` and the root ``app.py``.
 """
+
+import logging
 
 from .app import run
 from .datasets import load_movies
 from .utils import scatter_plot
+
+logging.getLogger(__name__).addHandler(logging.NullHandler())
 
 __all__ = ["load_movies", "run", "scatter_plot"]

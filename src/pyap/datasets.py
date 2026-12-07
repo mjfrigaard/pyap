@@ -1,11 +1,14 @@
 """Datasets shipped with pyap."""
 
+import logging
 from functools import cache
 from importlib.resources import files
 
 import pandas as pd
 
 __all__ = ["load_movies"]
+
+logger = logging.getLogger(__name__)
 
 
 @cache
@@ -109,4 +112,6 @@ def load_movies() -> pd.DataFrame:
     """
     path = files("pyap") / "data" / "movies.csv"
     with path.open("rb") as f:
-        return pd.read_csv(f)
+        movies = pd.read_csv(f)
+    logger.info("Loaded %d rows from %s", len(movies), path)
+    return movies

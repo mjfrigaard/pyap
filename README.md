@@ -40,6 +40,12 @@ or with the module path (`shiny run src/pyap/app.py` no longer works, because th
 uv run shiny run pyap.app:app
 ```
 
+Only `uv run pyap` (the `run()` function) and the root `app.py` set up logging. `uv run shiny run pyap.app:app` imports the app without calling `run()`, so it prints no `pyap` log lines (Shiny's own traceback output still appears). Control the console and file logs with environment variables:
+
+```bash
+PYAP_LOG_LEVEL=DEBUG PYAP_LOG_FILE=_logs/app.log uv run pyap
+```
+
 ## Branches
 
 | Branch | Description |
@@ -61,3 +67,4 @@ uv run shiny run pyap.app:app
 | `11_debug-print` | Print debugging: `print()` in a `reactive.effect`, and `ui.output_code()` with `render.code` to show the module inputs and (with `dir(input)`) every app input in the UI |
 | `12.1_debug-mods` | Split the input module into variables (`mod_var_input.py`) and aesthetics (`mod_aes_input.py`), and show each module's inputs in the UI to debug module namespaces |
 | `12.2_mod-comms` | Debug module communication: the reactives returned by the two input modules flow into `scatter_display_server()`, which has a bug in the key it reads (`KeyError: 'x'`) to track down |
+| `13_logging` | Standard library `logging`: a logger per module, a `NullHandler` in `__init__.py`, handlers and levels set only at the entry points (`run()` and the root `app.py`) with `pyap.logs.configure_logging()` (`PYAP_LOG_LEVEL`, `PYAP_LOG_FILE`), session-aware log calls, and `_logs/` kept out of git |
