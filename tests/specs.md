@@ -9,8 +9,7 @@ A test names its specification with the `spec` marker:
 
 ```python
 @pytest.mark.spec("S1")
-def test_load_movies_has_continuous_review_variables():
-    ...
+def test_load_movies_has_continuous_review_variables(): ...
 ```
 
 List the tests tied to a specification with `uv run pytest -m spec --collect-only -q`.
@@ -78,5 +77,5 @@ plot.
 | Specification | Feature | Scenario | Tests |
 |---|---|---|---|
 | **S1**: use movie review data from IMDB and Rotten Tomatoes | **F1.1**: Movie review dataset variables | Continuous and categorical variables | `tests/test_datasets.py::test_load_movies_has_continuous_review_variables`, `tests/test_datasets.py::test_load_movies_has_categorical_variables` |
-| **S2**: compare two review variables in a scatter plot | **F2.1**: Scatter plot | Axes and colors | `tests/test_utils.py::test_scatter_plot_returns_figure`, `tests/test_utils.py::test_scatter_plot_labels_axes_from_column_names`, `tests/test_utils.py::test_scatter_plot_draws_one_layer_per_category` |
+| **S2**: compare two review variables in a scatter plot | **F2.1**: Scatter plot | Axes and colors | `tests/test_utils.py::test_scatter_plot_returns_figure`, `tests/test_utils.py::test_scatter_plot_labels_axes_from_column_names`, `tests/test_utils.py::test_scatter_plot_draws_one_layer_per_category`, `tests/test_utils.py::test_scatter_plot_initial_inputs_on_movies` |
 | **S3**: change the transparency, size, and title | **F3.1**: Plot aesthetics | Alpha, size, and title | `tests/test_utils.py::test_scatter_plot_sets_alpha_and_size`, `tests/test_utils.py::test_scatter_plot_title_is_optional` |
