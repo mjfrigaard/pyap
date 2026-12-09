@@ -21,6 +21,10 @@ docs/
 _logs/
 *.log
 
+# Deployment metadata (rsconnect-python, Posit Publisher)
+rsconnect-python/
+.posit/
+
 # Jupyter
 .ipynb_checkpoints/
 
